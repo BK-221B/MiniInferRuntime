@@ -1,0 +1,11 @@
+data: {"content":"","stop":false}
+
+data: {"content":"成","stop":false}
+
+data: {"content":"都","stop":false}
+
+data: {"content":"，你好！","stop":false}
+
+data: {"content":"","stop":true,"timings":{"predicted_n":5,"prompt_n":8}}
+
+: end

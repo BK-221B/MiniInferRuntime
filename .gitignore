@@ -1,0 +1,44 @@
+# ===== 学习中间产物隔离区（全部不入 Git，随时可清理）=====
+_artifacts/
+models/
+runs/
+llama.cpp/
+
+# ===== 常见构建与临时产物兜底 =====
+build/
+out/
+cmake-build-*/
+CMakeUserPresets.json
+compile_commands.json
+
+# 编译与链接产物
+*.o
+*.obj
+*.a
+*.so
+*.dylib
+*.out
+!practice/expected/*.out
+*.exe
+
+# 剖析、调试与日志产物
+perf.data*
+*.tracy
+*.trace
+*.svg
+*.folded
+core
+core.*
+vgcore.*
+*.log
+*.csv
+
+# 编辑器与系统文件
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.cache/
+.DS_Store
+*~
+*.swp
