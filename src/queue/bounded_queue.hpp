@@ -16,9 +16,11 @@
 
 template <typename T> class BoundedQueue {
 public:
-  explicit BoundedQueue(size_t capacity)
-      : capicity_(capacity), closed_(false) {}
-  ~BoundedQueue() { close(); }
+  explicit BoundedQueue(size_t capacity) : capicity_(capacity), closed_(false) {
+    if (capicity_ == 0)
+      throw std::invalid_argument("capacity must be greater than zero");
+  }
+  ~BoundedQueue() = default;
   bool push(T value) {
     std::unique_lock<std::mutex> lock(mutex_);
     cv_not_full_.wait(
@@ -45,11 +47,15 @@ public:
     bool change_ = false;
     {
       std::lock_guard<std::mutex> lock(mutex_);
-      closed_ = true;
-      change_ = true;
+      if (!closed_) {
+        closed_ = true;
+        change_ = true;
+      }
     }
-    cv_not_full_.notify_all();
-    cv_not_empty_.notify_all();
+    if (!closed_) {
+      cv_not_full_.notify_all();
+      cv_not_empty_.notify_all();
+    }
     return change_;
   }
   bool is_closed() {
