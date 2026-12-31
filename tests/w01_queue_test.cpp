@@ -6,6 +6,7 @@
 #include <future>
 #include <iostream>
 #include <latch>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <vector>
@@ -171,11 +172,53 @@ struct TestCase {
   void (*fn)();
 };
 
+void fetch_user(int id) {
+  std::this_thread::sleep_for(std::chrono::milliseconds(1000));
+  if (id == -1) {
+    throw std::runtime_error("Network timeout");
+  }
+  log("fetch_user", std::to_string(id).c_str());
+}
+
+void fetch_orders(int id) {
+  std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+  log("fetch_orders", std::to_string(id).c_str());
+}
+
+void test_future() {
+  std::future<void> fut_user = std::async(std::launch::async, fetch_user, -1);
+  std::future<void> fut_orders =
+      std::async(std::launch::async, fetch_orders, 1);
+
+  while (fut_user.wait_for(std::chrono::milliseconds(500)) ==
+         std::future_status::timeout) {
+    log("main", "Still loading user...");
+  }
+
+  try {
+    fut_user.get(); // 真正触发异常重抛
+  } catch (const std::runtime_error &e) {
+    log("main", e.what());
+  }
+
+  while (fut_orders.wait_for(std::chrono::milliseconds(500)) ==
+         std::future_status::timeout) {
+    log("main", "Still loading orders...");
+  }
+
+  try {
+    fut_orders.get();
+  } catch (const std::runtime_error &e) {
+    log("main", e.what());
+  }
+}
+
 } // namespace
 
 int main() {
   const std::vector<TestCase> cases = {
       {"smoke_single_thread", test_smoke_single_thread},
+      {"test_future", test_future},
       {"full_queue_close_and_drain", test_full_queue_close_and_drain},
       {"empty_queue_two_consumers_close", test_empty_queue_two_consumers_close},
       {"double_close_idempotent", test_double_close_idempotent},
